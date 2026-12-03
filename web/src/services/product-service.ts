@@ -11,4 +11,9 @@ const getProductsByCategoryId = async (categoryId: string) => {
   return response.data;
 };
 
-export { getProducts, getProductsByCategoryId };
+const deleteProduct = async (id: string) => {
+  const response = await instance.delete(PRODUCTS.DETAIL(id));
+  return response.data;
+};
+
+export { getProducts, getProductsByCategoryId, deleteProduct };

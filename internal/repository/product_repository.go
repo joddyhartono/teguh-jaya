@@ -21,8 +21,9 @@ func (r *ProductRepository) List(ctx context.Context) ([]model.Product, error) {
 	query := `
 		SELECT
 			id,
-			category_id
+			category_id,
 			name,
+			description,
 			image
 		FROM products
 		WHERE row_column = 0
@@ -77,4 +78,28 @@ func (r *ProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.P
 	}
 
 	return &product, nil
+}
+
+func (r *ProductRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	query := `
+		UPDATE products
+		SET row_column = 1
+		WHERE row_column = 0 AND id = $1 
+	`
+
+	res, err := r.db.ExecContext(ctx, query, id)
+	if err != nil {
+		return err
+	}
+
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if affected == 0 {
+		return model.ErrNotFound
+	}
+
+	return nil
 }

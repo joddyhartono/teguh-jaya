@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"log"
 	"net/http"
 
@@ -14,6 +15,7 @@ import (
 type ProductRepository interface {
 	List(ctx context.Context) ([]model.Product, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*model.Product, error)
+	Delete(ctx context.Context, id uuid.UUID) (error)
 }
 
 type ProductHandler struct {
@@ -54,4 +56,25 @@ func (h *ProductHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response.WriteJSON(w, http.StatusOK, toProductDetailResponse(*product))
+}
+
+func (h *ProductHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		response.WriteJSONError(w, http.StatusBadRequest, "invalid id")
+		return
+	}
+
+	err = h.repo.Delete(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, model.ErrNotFound) {
+			response.WriteJSONError(w, http.StatusNotFound, "product not found");
+			return
+		}
+		log.Printf("failed to delete product: %v", err)
+		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }

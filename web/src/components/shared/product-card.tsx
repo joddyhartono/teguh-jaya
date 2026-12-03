@@ -6,9 +6,10 @@ import { Skeleton } from "../ui/skeleton";
 
 type ProductCardProps = {
   product: Product;
+  onDelete: (id: string) => void;
 };
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, onDelete }: ProductCardProps) => {
   return (
     <div className="flex flex-col gap-2 justify-between items-center border rounded-lg bg-card p-4 shadow-sm">
       <h3 className="font-semibold">{product.name}</h3>
@@ -21,7 +22,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         <Button className="cursor-pointer">
           <SquarePen />
         </Button>
-        <Button className="cursor-pointer">
+        <Button className="cursor-pointer" onClick={() => onDelete(product.id)}>
           <Trash />
         </Button>
       </div>

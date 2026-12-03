@@ -43,6 +43,7 @@ func New(h Handlers) http.Handler {
 		r.Route("/products", func(r chi.Router) {
 			r.Get("/", h.Product.List)
 			r.Get("/{id}", h.Product.GetByID)
+			r.Delete("/{id}", h.Product.Delete)
 		})
 		r.Route("/categories", func(r chi.Router) {
 			r.Get("/", h.Category.List)

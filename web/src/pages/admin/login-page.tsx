@@ -7,11 +7,6 @@ import { Navigate, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 const LoginPage = () => {
-  const token = useAppSelector((state) => state.auth.token);
-  if (token) {
-    return <Navigate to="/admin/dashboard" replace={true} />;
-  }
-
   const { login } = useAuth();
 
   const [form, setForm] = useState({
@@ -66,6 +61,11 @@ const LoginPage = () => {
       setLoading(false);
     }
   };
+
+  const token = useAppSelector((state) => state.auth.token);
+  if (token) {
+    return <Navigate to="/admin/dashboard" replace={true} />;
+  }
 
   return (
     <section className="flex flex-col gap-8 justify-center items-center min-h-screen mx-auto">

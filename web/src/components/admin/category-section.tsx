@@ -5,7 +5,7 @@ import { CategoryCardSkeleton } from "./category-card";
 import useCategories from "@/hooks/use-categories";
 
 const CategorySection = () => {
-  const { categories } = useCategories();
+  const { categories, handleDelete } = useCategories();
   const status = useAppSelector((state) => state.category.status);
 
   return (
@@ -22,7 +22,9 @@ const CategorySection = () => {
           ))}
         </div>
       )}
-      {status === "succeeded" && <CategoryList categories={categories} />}
+      {status === "succeeded" && (
+        <CategoryList categories={categories} onDelete={handleDelete} />
+      )}
     </section>
   );
 };

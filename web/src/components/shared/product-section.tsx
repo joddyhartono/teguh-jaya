@@ -6,7 +6,7 @@ import { ProductCardSkeleton } from "./product-card";
 
 const ProductSection = () => {
   const token = useAppSelector((state) => state.auth.token);
-  const { products, isLoading } = useProducts();
+  const { products, isLoading, handleDelete } = useProducts();
 
   return (
     <section className="flex flex-col gap-4 p-4">
@@ -22,7 +22,7 @@ const ProductSection = () => {
           ))}
         </div>
       ) : (
-        <ProductList products={products} />
+        <ProductList products={products} onDelete={handleDelete} />
       )}
     </section>
   );
