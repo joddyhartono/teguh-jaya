@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/go-chi/chi"
+	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
 	"github.com/joddyhartono/teguh-jaya/internal/response"
@@ -28,11 +28,13 @@ func NewProductHandler(repo ProductRepository) *ProductHandler {
 	}
 }
 
-func (h *ProductHandler) List(w http.ResponseWriter, r *http.Request) {
-	products, err := h.repo.List(r.Context())
+func (h *ProductHandler) List(c *gin.Context) {
+	products, err := h.repo.List(c.Request.Context())
 	if err != nil {
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		log.Printf("failed to list products: %v", err)
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
 		return
 	}
 
@@ -40,41 +42,51 @@ func (h *ProductHandler) List(w http.ResponseWriter, r *http.Request) {
 	for _, product := range products {
 		res = append(res, toProductListResponse(product))
 	}
-	response.WriteJSON(w, http.StatusOK, res)
+	c.JSON(http.StatusOK, res)
 }
 
-func (h *ProductHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	id, err := uuid.Parse(chi.URLParam(r, "id"))
+func (h *ProductHandler) GetByID(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		response.WriteJSONError(w, http.StatusBadRequest, "invalid id")
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid id",
+		})
 		return
 	}
-	product, err := h.repo.GetByID(r.Context(), id)
+	product, err := h.repo.GetByID(c.Request.Context(), id)
 	if err != nil {
 		log.Printf("failed to get product: %v", err)
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		return
 	}
-	response.WriteJSON(w, http.StatusOK, toProductDetailResponse(*product))
+	c.JSON(http.StatusOK, toProductDetailResponse(*product))
 }
 
-func (h *ProductHandler) Delete(w http.ResponseWriter, r *http.Request) {
-	id, err := uuid.Parse(chi.URLParam(r, "id"))
+func (h *ProductHandler) Delete(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		response.WriteJSONError(w, http.StatusBadRequest, "invalid id")
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid id",
+		})
 		return
 	}
 
-	err = h.repo.Delete(r.Context(), id)
+	err = h.repo.Delete(c.Request.Context(), id)
 	if err != nil {
 		if errors.Is(err, model.ErrNotFound) {
-			response.WriteJSONError(w, http.StatusNotFound, "product not found");
+			c.JSON(http.StatusNotFound, response.Fail{
+				Error: "product not found",
+			})
 			return
 		}
 		log.Printf("failed to delete product: %v", err)
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
+	c.Status(http.StatusNoContent)
 }

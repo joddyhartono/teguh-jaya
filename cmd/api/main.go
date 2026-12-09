@@ -2,8 +2,6 @@ package main
 
 import (
 	"log"
-	"net/http"
-	"time"
 
 	"github.com/joddyhartono/teguh-jaya/internal/config"
 	"github.com/joddyhartono/teguh-jaya/internal/database"
@@ -40,14 +38,5 @@ func main() {
 		Auth: authHandler,
 	})
 
-	srv := &http.Server{
-		Addr:			":8080",
-		Handler: 		r,
-		ReadTimeout: 	10 * time.Second,
-		WriteTimeout: 	30 * time.Second,
-		IdleTimeout:	time.Minute,
-	}
-	
-	log.Printf("server running on %s", srv.Addr)
-	log.Fatal(srv.ListenAndServe())
+	log.Fatal(r.Run(":8080"))
 }

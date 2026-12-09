@@ -2,11 +2,11 @@ package handler
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 
+	"github.com/gin-gonic/gin"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
 	"github.com/joddyhartono/teguh-jaya/internal/response"
 	"golang.org/x/crypto/bcrypt"
@@ -28,42 +28,54 @@ func NewAuthHandler(repo UserRepository, jwtSecret string) *AuthHandler {
 	}
 }
 
-func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
-	var req loginRequest
-	err := json.NewDecoder(r.Body).Decode(&req)
+func (h *AuthHandler) Login(c *gin.Context) {
+	var request loginRequest
+	err := c.ShouldBindJSON(&request)
 	if err != nil {
-		response.WriteJSONError(w, http.StatusBadRequest, "invalid request body")
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid request body",
+		})
 		return
 	}
 
-	if req.Username == "" || req.Password == "" {
-		response.WriteJSONError(w, http.StatusBadRequest, "username and password are required")
+	if request.Username == "" || request.Password == "" {
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "username and password are required",
+		})
 		return
 	}
 
-	user, err := h.repo.GetByUsername(r.Context(), req.Username)
+	user, err := h.repo.GetByUsername(c.Request.Context(), request.Username)
 	if err != nil {
 		if errors.Is(err, model.ErrNotFound) {
-			response.WriteJSONError(w, http.StatusUnauthorized, "invalid credentials")
+			c.JSON(http.StatusUnauthorized, response.Fail{
+				Error: "invalid credentials",
+			})
 			return
 		}
 		log.Printf("failed to get user: %v", err)
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		return
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password))
+	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(request.Password))
 	if err != nil {
-		response.WriteJSONError(w, http.StatusUnauthorized, "invalid credentials")
+		c.JSON(http.StatusUnauthorized, response.Fail{
+			Error: "invalid credentials",
+		})
 		return
 	}
 
 	token, err := Generate(user.ID, h.jwtSecret)
 	if err != nil {
 		log.Printf("failed to generate token: %v", err)
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		return
 	}
 
-	response.WriteJSON(w, http.StatusOK, loginResponse{Token: token})
+	c.JSON(http.StatusOK, loginResponse{Token: token})
 }

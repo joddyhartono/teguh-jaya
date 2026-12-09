@@ -4,9 +4,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/go-chi/chi"
-	"github.com/go-chi/chi/middleware"
-	"github.com/go-chi/cors"
+	"github.com/gin-contrib/cors"
+	"github.com/gin-contrib/requestid"
+	"github.com/gin-contrib/timeout"
+	"github.com/gin-gonic/gin"
 	"github.com/joddyhartono/teguh-jaya/internal/handler"
 )
 
@@ -16,43 +17,44 @@ type Handlers struct {
 	Auth *handler.AuthHandler
 }
 
-func New(h Handlers) http.Handler {
-	r := chi.NewRouter()
+func New(h Handlers) *gin.Engine {
+	r := gin.Default()
 	
-	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
-	r.Use(middleware.Logger)
-	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(time.Second * 30))
+	r.Use(requestid.New())
+	r.Use(timeout.New(
+		timeout.WithTimeout(30 * time.Second),
+		timeout.WithResponse(func(c *gin.Context) {
+			c.JSON(http.StatusGatewayTimeout, gin.H{"error": "request timeout"})
+		}),
+	))
 
-	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:		[]string{"http://localhost:5173"},
-		AllowedMethods:		[]string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowedHeaders:		[]string{"*"},
-		AllowCredentials:	false,
+	r.Use(cors.New(cors.Config{
+		AllowOrigins: 		[]string{"http://localhost:5173"},
+		AllowMethods: 		[]string{"GET", "POST", "PUT", "PATCH", "DELETE"},
+		AllowHeaders: 		[]string{"*"},
+		AllowCredentials: 	false,
 	}))
 
-	r.Use(middleware.StripSlashes)
-
-	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("ok"))
-	})
-
-	r.Route("/api", func(r chi.Router) {
-		r.Route("/products", func(r chi.Router) {
-			r.Get("/", h.Product.List)
-			r.Get("/{id}", h.Product.GetByID)
-			r.Delete("/{id}", h.Product.Delete)
-		})
-		r.Route("/categories", func(r chi.Router) {
-			r.Get("/", h.Category.List)
-			r.Delete("/{id}", h.Category.Delete)
-		})
-		r.Route("/auth", func(r chi.Router) {
-			r.Post("/login", h.Auth.Login)
+	r.GET("/healthz", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"status": "ok",
 		})
 	})
+
+	api := r.Group("/api")
+	{
+		products := api.Group("/products")
+		products.GET("/", h.Product.List)
+		products.GET("/:id", h.Product.GetByID)
+		products.DELETE("/:id", h.Product.Delete)
+
+		categories := api.Group("/categories")
+		categories.GET("/", h.Category.List)
+		categories.DELETE("/:id", h.Category.Delete)
+		
+		auth := api.Group("/auth")
+		auth.POST("/login", h.Auth.Login)
+	}
 
 	return r
 }	

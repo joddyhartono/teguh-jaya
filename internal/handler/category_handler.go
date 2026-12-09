@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/go-chi/chi"
+	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
 	"github.com/joddyhartono/teguh-jaya/internal/response"
@@ -27,10 +27,12 @@ func NewCategoryHandler(repo CategoryRepository) (*CategoryHandler) {
 	}
 }
 
-func (h *CategoryHandler) List(w http.ResponseWriter, r *http.Request) {
-	categories, err := h.repo.List(r.Context())
+func (h *CategoryHandler) List(c *gin.Context) {
+	categories, err := h.repo.List(c.Request.Context())
 	if err != nil {
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		return
 	}
 
@@ -38,26 +40,32 @@ func (h *CategoryHandler) List(w http.ResponseWriter, r *http.Request) {
 	for _, category := range categories {
 		res = append(res, toCategoryListResponse(category))
 	}
-	response.WriteJSON(w, http.StatusOK, res)
+	c.JSON(http.StatusOK, res)
 }
 
-func (h *CategoryHandler) Delete(w http.ResponseWriter, r *http.Request) {
-	id, err := uuid.Parse(chi.URLParam(r, "id"))
+func (h *CategoryHandler) Delete(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		response.WriteJSONError(w, http.StatusBadRequest, "invalid uuid")
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid id",
+		})
 		return
 	}
 
-	err = h.repo.Delete(r.Context(), id)
+	err = h.repo.Delete(c.Request.Context(), id)
 	if err != nil {
 		if errors.Is(err, model.ErrNotFound) {
-			response.WriteJSONError(w, http.StatusNotFound, "category not found")
+			c.JSON(http.StatusNotFound, response.Fail{
+				Error: "category not found",
+			})
 			return
 		}
 		log.Printf("failed to delete category: %v", err)
-		response.WriteJSONError(w, http.StatusInternalServerError, "internal server error")
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
+	c.Status(http.StatusNoContent)
 }
