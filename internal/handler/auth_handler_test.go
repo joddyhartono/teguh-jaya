@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/gin-gonic/gin"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -25,12 +26,15 @@ func (m *mockUserRepo) GetByUsername(ctx context.Context, username string) (*mod
 func Test_Login_InvalidBody(t *testing.T) {
 	// Arrange
 	handler := &AuthHandler{}
+
+	r := gin.New()
+	r.POST("/api/auth/login", handler.Login)
 	
 	req := httptest.NewRequest(http.MethodPost, "/api/auth/login", strings.NewReader("bukan json"))
 	rec := httptest.NewRecorder()
 
 	// Act
-	handler.Login(rec, req)
+	r.ServeHTTP(rec, req)
 	
 	// Assert
 	if rec.Code != http.StatusBadRequest {
@@ -46,6 +50,9 @@ func Test_Login_EmptyFields(t *testing.T) {
 		Password: "",
 	}
 
+	r := gin.New()
+	r.POST("/api/auth/login", handler.Login)
+
 	var body bytes.Buffer
 	err := json.NewEncoder(&body).Encode(loginReq)
 	if err != nil {
@@ -53,11 +60,10 @@ func Test_Login_EmptyFields(t *testing.T) {
 	}
 
 	req := httptest.NewRequest(http.MethodPost, "/api/auth/login", &body)
-
 	rec := httptest.NewRecorder()
 
 	// Act
-	handler.Login(rec, req)
+	r.ServeHTTP(rec, req)
 
 	// Assert
 	if rec.Code != http.StatusBadRequest {
@@ -83,6 +89,9 @@ func Test_Login_UserNotFound(t *testing.T) {
 		Password: "admin",
 	}
 
+	r := gin.New()
+	r.POST("/api/auth/login", handler.Login)
+
 	var body bytes.Buffer
 	err := json.NewEncoder(&body).Encode(loginReq)
 	if err != nil {
@@ -94,7 +103,7 @@ func Test_Login_UserNotFound(t *testing.T) {
 	rec := httptest.NewRecorder()
 
 	// Act
-	handler.Login(rec, req)
+	r.ServeHTTP(rec, req)
 	
 	// Assert
 	if rec.Code != http.StatusUnauthorized {
@@ -120,6 +129,9 @@ func Test_Login_RepoError(t *testing.T) {
 		Password: "admin",
 	}
 
+	r := gin.New()
+	r.POST("/api/auth/login", handler.Login)
+
 	var body bytes.Buffer
 	err := json.NewEncoder(&body).Encode(loginReq)
 	if err != nil {
@@ -131,7 +143,7 @@ func Test_Login_RepoError(t *testing.T) {
 	rec := httptest.NewRecorder()
 
 	// Act
-	handler.Login(rec, req)
+	r.ServeHTTP(rec, req)
 	
 	// Assert
 	if rec.Code != http.StatusInternalServerError {
@@ -165,6 +177,9 @@ func Test_Login_WrongPassword(t *testing.T) {
 		Password: "salah",
 	}
 
+	r := gin.New()
+	r.POST("/api/auth/login", handler.Login)
+
 	var body bytes.Buffer
 	err = json.NewEncoder(&body).Encode(loginReq)
 	if err != nil {
@@ -176,7 +191,7 @@ func Test_Login_WrongPassword(t *testing.T) {
 	rec := httptest.NewRecorder()
 
 	// Act
-	handler.Login(rec, req)
+	r.ServeHTTP(rec, req)
 	
 	// Assert
 	if rec.Code != http.StatusUnauthorized {
@@ -210,6 +225,9 @@ func Test_Login_Success(t *testing.T) {
 		Password: "admin",
 	}
 
+	r := gin.New()
+	r.POST("/api/auth/login", handler.Login)
+
 	var body bytes.Buffer
 	err = json.NewEncoder(&body).Encode(loginReq)
 	if err != nil {
@@ -221,7 +239,7 @@ func Test_Login_Success(t *testing.T) {
 	rec := httptest.NewRecorder()
 
 	// Act
-	handler.Login(rec, req)
+	r.ServeHTTP(rec, req)
 	
 	// Assert
 	if rec.Code != http.StatusOK {
