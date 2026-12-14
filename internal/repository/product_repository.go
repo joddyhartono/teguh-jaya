@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
+	"github.com/joddyhartono/teguh-jaya/internal/handler"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
 )
 
@@ -73,6 +74,32 @@ func (r *ProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.P
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, model.ErrNotFound
 	}
+	if err != nil {
+		return nil, err
+	}
+
+	return &product, nil
+}
+
+func (r *ProductRepository) Create(ctx context.Context, request handler.CreateProductRequest) (*model.Product, error) {
+	query := `
+		INSERT INTO products (category_id, name, description, image)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id, category_id, name, description, image
+	`
+
+	var product model.Product
+	err := r.db.QueryRowContext(ctx, query, 
+											request.CategoryID, 
+											request.Name, 
+											request.Description,
+											request.Image).Scan(
+																&product.ID,
+																&product.CategoryID,
+																&product.Name,
+																&product.Description,
+																&product.Image,
+															)
 	if err != nil {
 		return nil, err
 	}

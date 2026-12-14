@@ -1,5 +1,6 @@
 import instance from "@/lib/axios-instance";
 import { PRODUCTS } from "@/lib/endpoints";
+import type { ProductFormState } from "@/types/product";
 
 const getProducts = async () => {
   const response = await instance.get(PRODUCTS.BASE);
@@ -11,9 +12,14 @@ const getProductsByCategoryId = async (categoryId: string) => {
   return response.data;
 };
 
+const createProduct = async (payload: ProductFormState) => {
+  const response = await instance.post(PRODUCTS.BASE, payload);
+  return response.data;
+};
+
 const deleteProduct = async (id: string) => {
   const response = await instance.delete(PRODUCTS.DETAIL(id));
   return response.data;
 };
 
-export { getProducts, getProductsByCategoryId, deleteProduct };
+export { getProducts, getProductsByCategoryId, createProduct, deleteProduct };

@@ -6,6 +6,7 @@ import ProductPage from "@/pages/public/product-page";
 import PublicLayout from "@/layouts/public-layout";
 import HomePage from "@/pages/public/home-page";
 import DashboardPage from "@/pages/admin/dashboard-page";
+import CreateProductPage from "@/pages/admin/create-product-page";
 
 const AppRoutes = () => {
   return (
@@ -15,6 +16,10 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin/dashboard" element={<DashboardPage />} />
+          <Route
+            path="/admin/products/create"
+            element={<CreateProductPage />}
+          />
         </Route>
       </Route>
 

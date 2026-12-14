@@ -1,7 +1,7 @@
 -- +goose Up
 CREATE TABLE products (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    category_id UUID REFERENCES categories(id),
+    category_id UUID REFERENCES categories(id) NOT NULL,
     name        VARCHAR(255) NOT NULL,
     description VARCHAR(255) NOT NULL,
     image       TEXT NOT NULL,

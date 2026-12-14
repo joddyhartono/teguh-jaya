@@ -74,7 +74,7 @@ const LoginPage = () => {
         className="flex flex-col gap-8 justify-between items-start max-w-sm w-full p-8 border rounded-md"
         onSubmit={handleSubmit}
       >
-        <h2 className="text-lg font-medium">Sign in to your account</h2>
+        <h2 className="text-lg font-medium">Masuk ke dalam akunmu</h2>
         <FormField
           label="Username"
           name="username"
@@ -89,7 +89,7 @@ const LoginPage = () => {
           error={errors.password}
         />
         <Button type="submit" className="w-full" disabled={loading}>
-          Sign in
+          Masuk
         </Button>
       </form>
     </section>

@@ -20,6 +20,13 @@ type Handlers struct {
 func New(h Handlers) *gin.Engine {
 	r := gin.Default()
 	
+	r.Use(cors.New(cors.Config{
+		AllowOrigins: 		[]string{"http://localhost:5173"},
+		AllowMethods: 		[]string{"GET", "POST", "PUT", "PATCH", "DELETE"},
+		AllowHeaders: 		[]string{"*"},
+		AllowCredentials: 	false,
+	}))
+
 	r.Use(requestid.New())
 	r.Use(timeout.New(
 		timeout.WithTimeout(30 * time.Second),
@@ -27,13 +34,6 @@ func New(h Handlers) *gin.Engine {
 			c.JSON(http.StatusGatewayTimeout, gin.H{"error": "request timeout"})
 		}),
 	))
-
-	r.Use(cors.New(cors.Config{
-		AllowOrigins: 		[]string{"http://localhost:5173"},
-		AllowMethods: 		[]string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowHeaders: 		[]string{"*"},
-		AllowCredentials: 	false,
-	}))
 
 	r.GET("/healthz", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
@@ -44,12 +44,13 @@ func New(h Handlers) *gin.Engine {
 	api := r.Group("/api")
 	{
 		products := api.Group("/products")
-		products.GET("/", h.Product.List)
+		products.GET("", h.Product.List)
 		products.GET("/:id", h.Product.GetByID)
+		products.POST("", h.Product.Create)
 		products.DELETE("/:id", h.Product.Delete)
 
 		categories := api.Group("/categories")
-		categories.GET("/", h.Category.List)
+		categories.GET("", h.Category.List)
 		categories.DELETE("/:id", h.Category.Delete)
 		
 		auth := api.Group("/auth")

@@ -5,3 +5,5 @@ export type Product = {
   description: string;
   image: string;
 };
+
+export type ProductFormState = Omit<Product, "id">;
