@@ -27,6 +27,13 @@ type CreateProductRequest struct {
 	Image		string		`json:"image"`
 }
 
+type UpdateProductRequest struct {
+	CategoryID	uuid.UUID	`json:"categoryId"`
+	Name		string		`json:"name"`
+	Description	string		`json:"description"`
+	Image		string		`json:"image"`
+}
+
 func toProductListResponse(product model.Product) productListResponse {
 	return productListResponse{
 		ID: product.ID,

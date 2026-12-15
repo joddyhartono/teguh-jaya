@@ -107,6 +107,36 @@ func (r *ProductRepository) Create(ctx context.Context, request handler.CreatePr
 	return &product, nil
 }
 
+func (r *ProductRepository) Update(ctx context.Context, id uuid.UUID, request handler.UpdateProductRequest) (*model.Product, error) {
+	query := `
+		UPDATE products
+		SET category_id = $2, 
+			name = $3, 
+			description = $4, 
+			image = $5
+		WHERE id = $1
+		RETURNING id, category_id, name, description, image
+	`
+	
+	var product model.Product
+	err := r.db.QueryRowContext(ctx, query, id, 
+												request.CategoryID, 
+												request.Name, 
+												request.Description, 
+												request.Image).Scan(
+																	&product.ID,
+																	&product.CategoryID,
+																	&product.Name,
+																	&product.Description,
+																	&product.Image,
+																)
+	if err != nil {
+		return nil, err
+	}
+
+	return &product, nil
+}
+
 func (r *ProductRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	query := `
 		UPDATE products

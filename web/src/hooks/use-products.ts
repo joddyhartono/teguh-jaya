@@ -30,23 +30,6 @@ const useProducts = () => {
     }
   };
 
-  const handleCreate = async (payload: ProductFormState) => {
-    try {
-      const created = await createProduct(payload);
-      if (created) {
-        toast.success("Produk berhasil dibuat!");
-      }
-      return created;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        toast.error(error.response?.data.error ?? error.message);
-      } else if (error instanceof Error) {
-        toast.error(error.message);
-      }
-      return null;
-    }
-  };
-
   const handleDelete = async (id: string) => {
     try {
       await deleteProduct(id);
@@ -68,7 +51,6 @@ const useProducts = () => {
   return {
     products,
     isLoading,
-    handleCreate,
     handleDelete,
   };
 };

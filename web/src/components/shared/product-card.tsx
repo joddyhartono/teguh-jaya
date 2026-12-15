@@ -1,8 +1,9 @@
 import { toImageSrc } from "@/lib/utils";
 import type { Product } from "@/types/product";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import { SquarePen, Trash } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
+import { Link } from "react-router";
 
 type ProductCardProps = {
   product: Product;
@@ -18,10 +19,13 @@ const ProductCard = ({ product, onDelete }: ProductCardProps) => {
         alt={product.name}
         className="h-56 w-auto"
       />
-      <div className="flex flex-1 justify-between items-center ">
-        <Button className="cursor-pointer">
+      <div className="flex flex-1 justify-between items-center">
+        <Link
+          className={buttonVariants()}
+          to={`/admin/products/${product.id}/edit`}
+        >
           <SquarePen />
-        </Button>
+        </Link>
         <Button className="cursor-pointer" onClick={() => onDelete(product.id)}>
           <Trash />
         </Button>

@@ -1,9 +1,9 @@
 import ProductForm from "@/components/admin/product-form";
-import useProducts from "@/hooks/use-products";
+import useProduct from "@/hooks/use-product";
 import { useAppSelector } from "@/store/hooks";
 
 const CreateProductPage = () => {
-  const { handleCreate } = useProducts();
+  const { isLoading, handleCreate } = useProduct();
   const categories = useAppSelector((state) => state.category.categories);
 
   return (
@@ -12,6 +12,7 @@ const CreateProductPage = () => {
       <ProductForm
         submitLabel="Buat Produk"
         onSubmit={handleCreate}
+        isLoading={isLoading}
         categories={categories}
       />
     </div>

@@ -49,8 +49,8 @@ const LoginPage = () => {
       return;
     }
 
-    setLoading(true);
     try {
+      setLoading(true);
       await login(form);
       navigate("/admin/dashboard", { replace: true });
     } catch (error) {
@@ -78,6 +78,7 @@ const LoginPage = () => {
         <FormField
           label="Username"
           name="username"
+          value={form.username}
           onChange={handleChange}
           error={errors.username}
         />
@@ -85,6 +86,7 @@ const LoginPage = () => {
           label="Password"
           name="password"
           type="password"
+          value={form.password}
           onChange={handleChange}
           error={errors.password}
         />

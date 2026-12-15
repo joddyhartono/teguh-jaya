@@ -8,23 +8,28 @@ import type { Product } from "@/types/product";
 import type { Category } from "@/types/category";
 import { useNavigate } from "react-router";
 import FormField from "../shared/form-field";
+import { Skeleton } from "../ui/skeleton";
 
 type ProductFormProps = {
   submitLabel: string;
   onSubmit: (data: ProductFormState) => Promise<Product | null>;
+  isLoading: boolean;
   categories: Category[];
+  product?: Product;
 };
 
 const ProductForm = ({
   submitLabel,
   onSubmit,
+  isLoading,
   categories,
+  product,
 }: ProductFormProps) => {
   const [form, setForm] = useState<ProductFormState>({
-    categoryId: "",
-    name: "",
-    description: "",
-    image: "",
+    categoryId: product?.categoryId || "",
+    name: product?.name || "",
+    description: product?.description || "",
+    image: product?.image || "",
   });
 
   const [errors, setErrors] = useState<ProductFormState>({
@@ -64,6 +69,15 @@ const ProductForm = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (
+      form.name === product?.name &&
+      form.description === product?.description &&
+      form.categoryId === product?.categoryId &&
+      form.image === product?.image
+    ) {
+      navigate("/admin/dashboard");
+    }
+
     if (form.name === "") {
       setErrors((prev) => ({
         ...prev,
@@ -92,8 +106,17 @@ const ProductForm = ({
       }));
     }
 
-    const created = await onSubmit(form);
-    if (created) {
+    if (
+      form.categoryId === "" ||
+      form.name === "" ||
+      form.description === "" ||
+      form.image === ""
+    ) {
+      return;
+    }
+
+    const submitted = await onSubmit(form);
+    if (submitted) {
       navigate("/admin/dashboard");
     }
   };
@@ -103,12 +126,14 @@ const ProductForm = ({
       <FormField
         label="Nama Produk"
         name="name"
+        value={form.name}
         onChange={handleChange}
         error={errors.name}
       />
       <FormField
         label="Deskripsi Produk"
         name="description"
+        value={form.description}
         onChange={handleChange}
         error={errors.description}
       />
@@ -161,9 +186,36 @@ const ProductForm = ({
         ></Input>
         {errors.image && <p className="text-red-500">{errors.image}</p>}
       </div>
-      <Button type="submit">{submitLabel}</Button>
+      <Button type="submit" disabled={isLoading}>
+        {submitLabel}
+      </Button>
     </form>
   );
 };
+
+export const ProductFormSkeleton = () => (
+  <div className="flex flex-col gap-4">
+    {Array.from({ length: 2 }).map((_, i) => (
+      <div key={i} className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-9 w-full" />
+      </div>
+    ))}
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-4 w-16" />
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="size-4 rounded-full" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+      ))}
+    </div>
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="h-9 w-full" />
+    </div>
+    <Skeleton className="h-9 w-full" />
+  </div>
+);
 
 export default ProductForm;

@@ -47,6 +47,7 @@ func New(h Handlers) *gin.Engine {
 		products.GET("", h.Product.List)
 		products.GET("/:id", h.Product.GetByID)
 		products.POST("", h.Product.Create)
+		products.PUT("/:id", h.Product.Update)
 		products.DELETE("/:id", h.Product.Delete)
 
 		categories := api.Group("/categories")

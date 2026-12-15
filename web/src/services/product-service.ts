@@ -7,6 +7,11 @@ const getProducts = async () => {
   return response.data;
 };
 
+const getProduct = async (id: string) => {
+  const response = await instance.get(PRODUCTS.DETAIL(id));
+  return response.data;
+};
+
 const getProductsByCategoryId = async (categoryId: string) => {
   const response = await instance.get(PRODUCTS.BY_CATEGORY(categoryId));
   return response.data;
@@ -17,9 +22,21 @@ const createProduct = async (payload: ProductFormState) => {
   return response.data;
 };
 
+const updateProduct = async (payload: ProductFormState, id: string) => {
+  const response = await instance.put(PRODUCTS.DETAIL(id), payload);
+  return response.data;
+};
+
 const deleteProduct = async (id: string) => {
   const response = await instance.delete(PRODUCTS.DETAIL(id));
   return response.data;
 };
 
-export { getProducts, getProductsByCategoryId, createProduct, deleteProduct };
+export {
+  getProducts,
+  getProduct,
+  getProductsByCategoryId,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+};

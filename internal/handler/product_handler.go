@@ -16,6 +16,7 @@ type ProductRepository interface {
 	List(ctx context.Context) ([]model.Product, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*model.Product, error)
 	Create(ctx context.Context, request CreateProductRequest) (*model.Product, error)
+	Update(ctx context.Context, id uuid.UUID, request UpdateProductRequest) (*model.Product, error)
 	Delete(ctx context.Context, id uuid.UUID) (error)
 }
 
@@ -85,6 +86,35 @@ func (h *ProductHandler) Create(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, created)
+}
+
+func (h *ProductHandler) Update(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusNotFound, response.Fail{
+			Error: "product not found",
+		})
+		return
+	}
+
+	var request UpdateProductRequest
+	err = c.ShouldBindJSON(&request)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid request body",
+		})
+		return
+	}
+
+	updated, err := h.repo.Update(c.Request.Context(), id, request)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, updated)
 }
 
 func (h *ProductHandler) Delete(c *gin.Context) {
