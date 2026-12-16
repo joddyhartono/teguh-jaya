@@ -90,16 +90,17 @@ func (r *ProductRepository) Create(ctx context.Context, request handler.CreatePr
 
 	var product model.Product
 	err := r.db.QueryRowContext(ctx, query, 
-											request.CategoryID, 
-											request.Name, 
-											request.Description,
-											request.Image).Scan(
-																&product.ID,
-																&product.CategoryID,
-																&product.Name,
-																&product.Description,
-																&product.Image,
-															)
+		request.CategoryID, 
+		request.Name, 
+		request.Description,
+		request.Image,
+	).Scan(
+		&product.ID,
+		&product.CategoryID,
+		&product.Name,
+		&product.Description,
+		&product.Image,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -120,16 +121,17 @@ func (r *ProductRepository) Update(ctx context.Context, id uuid.UUID, request ha
 	
 	var product model.Product
 	err := r.db.QueryRowContext(ctx, query, id, 
-												request.CategoryID, 
-												request.Name, 
-												request.Description, 
-												request.Image).Scan(
-																	&product.ID,
-																	&product.CategoryID,
-																	&product.Name,
-																	&product.Description,
-																	&product.Image,
-																)
+		request.CategoryID, 
+		request.Name, 
+		request.Description, 
+		request.Image,
+	).Scan(
+		&product.ID,
+		&product.CategoryID,
+		&product.Name,
+		&product.Description,
+		&product.Image,
+	)
 	if err != nil {
 		return nil, err
 	}

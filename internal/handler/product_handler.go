@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 	"errors"
-	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -36,7 +35,6 @@ func (h *ProductHandler) List(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})
-		log.Printf("failed to list products: %v", err)
 		return
 	}
 
@@ -57,7 +55,6 @@ func (h *ProductHandler) GetByID(c *gin.Context) {
 	}
 	product, err := h.repo.GetByID(c.Request.Context(), id)
 	if err != nil {
-		log.Printf("failed to get product: %v", err)
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})
@@ -78,7 +75,6 @@ func (h *ProductHandler) Create(c *gin.Context) {
 
 	created, err := h.repo.Create(c.Request.Context(), request)
 	if err != nil {
-		log.Printf("failed to create product: %v", err)
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})
@@ -134,7 +130,6 @@ func (h *ProductHandler) Delete(c *gin.Context) {
 			})
 			return
 		}
-		log.Printf("failed to delete product: %v", err)
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})

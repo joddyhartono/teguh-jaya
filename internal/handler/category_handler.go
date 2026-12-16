@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 	"errors"
-	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -14,6 +13,9 @@ import (
 
 type CategoryRepository interface {
 	List(ctx context.Context) ([]model.Category, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*model.Category, error)
+	Create(ctx context.Context, request CreateCategoryRequest) (*model.Category, error)
+	Update(ctx context.Context, id uuid.UUID, request UpdateCategoryRequest) (*model.Category, error)
 	Delete(ctx context.Context, id uuid.UUID) (error)
 }
 
@@ -43,6 +45,82 @@ func (h *CategoryHandler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
+func (h *CategoryHandler) GetByID(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid id",
+		})
+		return
+	}
+
+	category, err := h.repo.GetByID(c.Request.Context(), id)
+	if err != nil {
+		if errors.Is(err, model.ErrNotFound) {
+			c.JSON(http.StatusNotFound, response.Fail{
+				Error: "category not found",
+			})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, category)
+}
+
+func (h *CategoryHandler) Create(c *gin.Context) {
+	var request CreateCategoryRequest
+	err := c.ShouldBindJSON(&request)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid request body",
+		})
+		return
+	}
+	
+	created, err := h.repo.Create(c.Request.Context(), request)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
+		return
+	}
+
+	c.JSON(http.StatusCreated, created)
+}
+
+func (h *CategoryHandler) Update(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusNotFound, response.Fail{
+			Error: "product not found",
+		})
+		return
+	}
+
+	var request UpdateCategoryRequest
+	err = c.ShouldBindJSON(&request)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, response.Fail{
+			Error: "invalid request body",
+		})
+		return
+	}
+
+	updated, err := h.repo.Update(c.Request.Context(), id, request)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, response.Fail{
+			Error: "internal server error",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, updated)
+}
+
 func (h *CategoryHandler) Delete(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -60,7 +138,6 @@ func (h *CategoryHandler) Delete(c *gin.Context) {
 			})
 			return
 		}
-		log.Printf("failed to delete category: %v", err)
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})

@@ -3,8 +3,10 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 
 	"github.com/google/uuid"
+	"github.com/joddyhartono/teguh-jaya/internal/handler"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
 )
 
@@ -44,6 +46,89 @@ func (r *CategoryRepository) List(ctx context.Context) ([]model.Category, error)
 		categories = append(categories, category)
 	}
 	return categories, rows.Err()
+}
+
+func (r *CategoryRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.Category, error) {
+	query := `
+		SELECT
+			id,
+			name,
+			description,
+			image
+		FROM categories
+		WHERE row_column = 0 AND id = $1
+	`
+
+	var category model.Category
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&category.ID,
+		&category.Name,
+		&category.Description,
+		&category.Image,
+	)
+
+	if errors.Is(err, model.ErrNotFound) {
+		return nil, model.ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return &category, nil
+}
+
+func (r *CategoryRepository) Create(ctx context.Context, request handler.CreateCategoryRequest) (*model.Category, error) {
+	query := `
+		INSERT INTO categories (name, description, image)
+		VALUES ($1, $2, $3)
+		RETURNING id, name, description, image
+	`
+
+	var category model.Category
+	err := r.db.QueryRowContext(ctx, query, 
+		request.Name,
+		request.Description,
+		request.Image,
+	).Scan(
+		&category.ID,
+		&category.Name,
+		&category.Description,
+		&category.Image,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &category, nil
+}
+
+func (r *CategoryRepository) Update(ctx context.Context, id uuid.UUID, request handler.UpdateCategoryRequest) (*model.Category, error) {
+	query := `
+		UPDATE categories
+		SET name = $2, 
+			description = $3, 
+			image = $4
+		WHERE id = $1
+		RETURNING id, name, description, image
+	`
+
+	var category model.Category
+	err := r.db.QueryRowContext(ctx, query,
+		id,
+		request.Name,
+		request.Description,
+		request.Image,
+	).Scan(
+		&category.ID,
+		&category.Name,
+		&category.Description,
+		&category.Image,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &category, nil
 }
 
 func (r *CategoryRepository) Delete(ctx context.Context, id uuid.UUID) error {

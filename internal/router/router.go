@@ -52,6 +52,9 @@ func New(h Handlers) *gin.Engine {
 
 		categories := api.Group("/categories")
 		categories.GET("", h.Category.List)
+		categories.GET("/:id", h.Category.GetByID)
+		categories.POST("", h.Category.Create)
+		categories.PUT("/:id", h.Category.Update)
 		categories.DELETE("/:id", h.Category.Delete)
 		
 		auth := api.Group("/auth")

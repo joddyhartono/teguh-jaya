@@ -21,17 +21,17 @@ type productDetailResponse struct {
 }
 
 type CreateProductRequest struct {
-	CategoryID	uuid.UUID	`json:"categoryId"`
-	Name		string		`json:"name"`
-	Description	string		`json:"description"`
-	Image		string		`json:"image"`
+	CategoryID	uuid.UUID	`json:"categoryId" binding:"required"`
+	Name		string		`json:"name" binding:"required"`
+	Description	string		`json:"description" binding:"required"`
+	Image		string		`json:"image" binding:"required"`
 }
 
 type UpdateProductRequest struct {
-	CategoryID	uuid.UUID	`json:"categoryId"`
-	Name		string		`json:"name"`
-	Description	string		`json:"description"`
-	Image		string		`json:"image"`
+	CategoryID	uuid.UUID	`json:"categoryId" binding:"required"`
+	Name		string		`json:"name" binding:"required"`
+	Description	string		`json:"description" binding:"required"`
+	Image		string		`json:"image" binding:"required"`
 }
 
 func toProductListResponse(product model.Product) productListResponse {

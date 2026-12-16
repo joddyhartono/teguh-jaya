@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 	"errors"
-	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -53,7 +52,6 @@ func (h *AuthHandler) Login(c *gin.Context) {
 			})
 			return
 		}
-		log.Printf("failed to get user: %v", err)
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})
@@ -70,7 +68,6 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	token, err := Generate(user.ID, h.jwtSecret)
 	if err != nil {
-		log.Printf("failed to generate token: %v", err)
 		c.JSON(http.StatusInternalServerError, response.Fail{
 			Error: "internal server error",
 		})
