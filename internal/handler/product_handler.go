@@ -81,7 +81,7 @@ func (h *ProductHandler) Create(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, created)
+	c.JSON(http.StatusCreated, toProductListResponse(*created))
 }
 
 func (h *ProductHandler) Update(c *gin.Context) {
@@ -110,7 +110,7 @@ func (h *ProductHandler) Update(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, updated)
+	c.JSON(http.StatusOK, toProductListResponse(*updated))
 }
 
 func (h *ProductHandler) Delete(c *gin.Context) {

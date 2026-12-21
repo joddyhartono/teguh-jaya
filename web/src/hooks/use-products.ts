@@ -1,16 +1,12 @@
-import {
-  createProduct,
-  deleteProduct,
-  getProducts,
-} from "@/services/product-service";
-import type { Product, ProductFormState } from "@/types/product";
+import { deleteProduct, getProducts } from "@/services/product-service";
+import type { Product } from "@/types/product";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const useProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const fetchProducts = async () => {
     try {

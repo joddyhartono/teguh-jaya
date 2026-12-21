@@ -25,6 +25,7 @@ const useProduct = (id?: string) => {
     try {
       setIsLoading(true);
       const created = await createProduct(payload);
+      console.log(created);
       if (created) {
         toast.success("Produk berhasil dibuat!");
       }
@@ -45,7 +46,6 @@ const useProduct = (id?: string) => {
     try {
       setIsLoading(true);
       const selected = await getProduct(id);
-      console.log(selected);
       if (selected) {
         setProduct(selected);
       }

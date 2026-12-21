@@ -1,7 +1,5 @@
-import { deleteCategory } from "@/services/category-service";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { fetchCategories } from "@/store/slices/category-slice";
-import axios from "axios";
+import { deleteCategory, fetchCategories } from "@/store/slices/category-slice";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -28,14 +26,11 @@ const useCategories = () => {
   }
   const handleDelete = async (id: string) => {
     try {
-      await deleteCategory(id);
-      await load();
+      await dispatch(deleteCategory(id)).unwrap();
       toast.success("Kategori berhasil dihapus!");
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        toast.error(error.response?.data?.error ?? error.message);
-      } else if (error instanceof Error) {
-        toast.error(error.message);
+      if (typeof error === "object" && error !== null && "message" in error) {
+        toast.error(String(error.message));
       }
     }
   };

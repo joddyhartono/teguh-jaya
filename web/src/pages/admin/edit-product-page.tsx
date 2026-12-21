@@ -1,14 +1,14 @@
 import ProductForm, {
   ProductFormSkeleton,
 } from "@/components/admin/product-form";
+import useCategories from "@/hooks/use-categories";
 import useProduct from "@/hooks/use-product";
-import { useAppSelector } from "@/store/hooks";
 import { Navigate, useParams } from "react-router";
 
 const EditProductPage = () => {
   const { id } = useParams();
   const { product, isLoading, handleUpdate } = useProduct(id);
-  const categories = useAppSelector((state) => state.category.categories);
+  const { categories } = useCategories();
 
   console.log({ id, isLoading, product });
 

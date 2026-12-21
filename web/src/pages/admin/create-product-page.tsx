@@ -1,10 +1,10 @@
 import ProductForm from "@/components/admin/product-form";
+import useCategories from "@/hooks/use-categories";
 import useProduct from "@/hooks/use-product";
-import { useAppSelector } from "@/store/hooks";
 
 const CreateProductPage = () => {
   const { isLoading, handleCreate } = useProduct();
-  const categories = useAppSelector((state) => state.category.categories);
+  const { categories } = useCategories();
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 p-8">

@@ -1,8 +1,9 @@
 import { useAppSelector } from "@/store/hooks";
 import CategoryList from "./category-list";
-import { Button } from "../ui/button";
 import { CategoryCardSkeleton } from "./category-card";
 import useCategories from "@/hooks/use-categories";
+import { buttonVariants } from "../ui/button";
+import { Link } from "react-router";
 
 const CategorySection = () => {
   const { categories, handleDelete } = useCategories();
@@ -12,7 +13,9 @@ const CategorySection = () => {
     <section className="flex flex-col gap-4 p-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Kategori</h2>
-        <Button>Buat Kategori</Button>
+        <Link to="/admin/categories/create" className={buttonVariants()}>
+          Buat Kategori
+        </Link>
       </div>
 
       {status === "loading" && (

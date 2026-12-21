@@ -89,7 +89,7 @@ func (h *CategoryHandler) Create(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, created)
+	c.JSON(http.StatusCreated, toCategoryListResponse((*created)))
 }
 
 func (h *CategoryHandler) Update(c *gin.Context) {
@@ -118,7 +118,7 @@ func (h *CategoryHandler) Update(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, updated)
+	c.JSON(http.StatusOK, toCategoryListResponse(*updated))
 }
 
 func (h *CategoryHandler) Delete(c *gin.Context) {
