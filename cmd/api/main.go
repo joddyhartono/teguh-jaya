@@ -23,10 +23,17 @@ func main() {
 	defer db.Close()
 	log.Println("database connected")
 
+	rdb, err := database.NewRedis(cfg.RedisAddr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rdb.Close()
+	log.Println("redis connected")
+
 	productRepo := repository.NewProductRepository(db)
 	productHandler := handler.NewProductHandler(productRepo)
 
-	categoryRepo := repository.NewCategoryRepository(db)
+	categoryRepo := repository.NewCategoryRepository(db, rdb)
 	categoryHandler := handler.NewCategoryHandler(categoryRepo)
 	
 	userRepo := repository.NewUserRepository(db)

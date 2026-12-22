@@ -3,22 +3,46 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"log"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/joddyhartono/teguh-jaya/internal/handler"
 	"github.com/joddyhartono/teguh-jaya/internal/model"
+	"github.com/redis/go-redis/v9"
+)
+
+const (
+	categoriesKey = "tj:categories:list"
+	categoriesTTL = 10 * time.Minute
 )
 
 type CategoryRepository struct {
 	db *sql.DB
+	rdb *redis.Client
 }
 
-func NewCategoryRepository(db *sql.DB) *CategoryRepository {
-	return &CategoryRepository{db: db}
+func NewCategoryRepository(db *sql.DB, rdb *redis.Client) *CategoryRepository {
+	return &CategoryRepository{db: db, rdb: rdb}
 }
 
 func (r *CategoryRepository) List(ctx context.Context) ([]model.Category, error) {
+	categories := make([]model.Category, 0)
+
+	cached, err := r.rdb.Get(ctx, categoriesKey).Result()
+	if err == nil {
+		var fromCache []model.Category
+		err := json.Unmarshal([]byte(cached), &fromCache)
+		if err != nil {
+			log.Println("an error occurred while unmarshaling: ", err)
+		} else {
+			return fromCache, nil
+		}
+		return categories, err
+	}
+	
 	query := `
 		SELECT
 			id,
@@ -28,8 +52,6 @@ func (r *CategoryRepository) List(ctx context.Context) ([]model.Category, error)
 		FROM categories
 		WHERE row_column = 0
 	`
-
-	categories := make([]model.Category, 0)
 	
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
@@ -45,6 +67,17 @@ func (r *CategoryRepository) List(ctx context.Context) ([]model.Category, error)
 		}
 		categories = append(categories, category)
 	}
+
+	data, err := json.Marshal(categories)
+	if err != nil {
+		log.Println("an error occurred while marshaling: ", err)
+	} else {
+		err = r.rdb.Set(ctx, categoriesKey, data, categoriesTTL).Err()
+		if err != nil {
+			log.Println("an error occurred while setting a key-value for redis: ", err)
+		}
+	}
+
 	return categories, rows.Err()
 }
 
