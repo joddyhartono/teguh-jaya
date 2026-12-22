@@ -12,9 +12,14 @@ const createCategory = async (payload: CategoryFormState) => {
   return response.data;
 };
 
+const updateCategory = async (payload: CategoryFormState, id: string) => {
+  const response = await instance.put(CATEGORIES.DETAIL(id), payload);
+  return response.data;
+};
+
 const deleteCategory = async (id: string) => {
   const response = await instance.delete(CATEGORIES.DETAIL(id));
   return response.data;
 };
 
-export { getCategories, createCategory, deleteCategory };
+export { getCategories, createCategory, updateCategory, deleteCategory };

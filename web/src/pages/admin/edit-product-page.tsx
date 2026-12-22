@@ -10,8 +10,6 @@ const EditProductPage = () => {
   const { product, isLoading, handleUpdate } = useProduct(id);
   const { categories } = useCategories();
 
-  console.log({ id, isLoading, product });
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 p-8">
       <h1 className="text-2xl font-semibold">Ubah Produk</h1>

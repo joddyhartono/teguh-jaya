@@ -1,8 +1,9 @@
 import type { Category } from "@/types/category";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import { SquarePen, Trash } from "lucide-react";
 import { toImageSrc } from "@/lib/utils";
 import { Skeleton } from "../ui/skeleton";
+import { Link } from "react-router";
 
 type CategoryCardProps = {
   category: Category;
@@ -19,9 +20,12 @@ const CategoryCard = ({ category, onDelete }: CategoryCardProps) => {
         className="h-56 w-auto"
       />
       <div className="flex flex-1 justify-between items-center ">
-        <Button className="cursor-pointer">
+        <Link
+          to={`/admin/categories/${category.id}/edit`}
+          className={buttonVariants()}
+        >
           <SquarePen />
-        </Button>
+        </Link>
         <Button
           className="cursor-pointer"
           onClick={() => onDelete(category.id)}

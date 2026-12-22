@@ -9,6 +9,7 @@ import DashboardPage from "@/pages/admin/dashboard-page";
 import CreateProductPage from "@/pages/admin/create-product-page";
 import EditProductPage from "@/pages/admin/edit-product-page";
 import CreateCategoryPage from "@/pages/admin/create-category-page";
+import EditCategoryPage from "@/pages/admin/edit-category-page";
 
 const AppRoutes = () => {
   return (
@@ -29,6 +30,10 @@ const AppRoutes = () => {
           <Route
             path="/admin/categories/create"
             element={<CreateCategoryPage />}
+          />
+          <Route
+            path="/admin/categories/:id/edit"
+            element={<EditCategoryPage />}
           />
         </Route>
       </Route>

@@ -35,7 +35,21 @@ export const createCategory = createAsyncThunk(
   async (payload: CategoryFormState) => {
     try {
       const data = await categoryService.createCategory(payload);
-      console.log(data);
+      return data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(error.response?.data.error ?? error.message);
+      }
+      throw error;
+    }
+  },
+);
+
+export const updateCategory = createAsyncThunk(
+  "category/updateCategory",
+  async ({ payload, id }: { payload: CategoryFormState; id: string }) => {
+    try {
+      const data = await categoryService.updateCategory(payload, id);
       return data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -79,6 +93,11 @@ const categorySlice = createSlice({
     });
     builder.addCase(createCategory.fulfilled, (state, action) => {
       state.categories = [...state.categories, action.payload];
+    });
+    builder.addCase(updateCategory.fulfilled, (state, action) => {
+      state.categories = state.categories.map((category) =>
+        category.id !== action.payload.id ? category : action.payload,
+      );
     });
     builder.addCase(deleteCategory.fulfilled, (state, action) => {
       state.categories = state.categories.filter(

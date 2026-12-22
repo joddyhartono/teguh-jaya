@@ -5,22 +5,25 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import type { Category, CategoryFormState } from "@/types/category";
 import { useNavigate } from "react-router";
+import { Skeleton } from "../ui/skeleton";
 
 type CategoryFormProps = {
   submitLabel: string;
   onSubmit: (data: CategoryFormState) => Promise<Category | null>;
   isLoading: boolean;
+  category?: Category;
 };
 
 const CategoryForm = ({
   submitLabel,
   onSubmit,
   isLoading,
+  category,
 }: CategoryFormProps) => {
   const [form, setForm] = useState<CategoryFormState>({
-    name: "",
-    description: "",
-    image: "",
+    name: category?.name || "",
+    description: category?.description || "",
+    image: category?.image || "",
   });
 
   const [errors, setErrors] = useState<CategoryFormState>({
@@ -57,6 +60,15 @@ const CategoryForm = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (
+      form.name === category?.name &&
+      form.description === category?.description &&
+      form.image === category?.image
+    ) {
+      navigate("/admin/dashboard");
+    }
+
     if (form.name === "") {
       setErrors((prev) => ({ ...prev, name: "Nama kategori wajib diisi" }));
     }
@@ -118,6 +130,24 @@ const CategoryForm = ({
         {submitLabel}
       </Button>
     </form>
+  );
+};
+
+export const CategoryFormSkeleton = () => {
+  return (
+    <div className="flex flex-col gap-4">
+      {Array.from({ length: 2 }).map((_, i) => (
+        <div key={i} className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-9 w-full" />
+        </div>
+      ))}
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-9 w-full" />
+      </div>
+      <Skeleton className="h-9 w-full" />
+    </div>
   );
 };
 
