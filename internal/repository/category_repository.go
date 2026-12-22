@@ -29,19 +29,18 @@ func NewCategoryRepository(db *sql.DB, rdb *redis.Client) *CategoryRepository {
 }
 
 func (r *CategoryRepository) List(ctx context.Context) ([]model.Category, error) {
-	categories := make([]model.Category, 0)
-
 	cached, err := r.rdb.Get(ctx, categoriesKey).Result()
-	if err == nil {
-		var fromCache []model.Category
-		err := json.Unmarshal([]byte(cached), &fromCache)
-		if err != nil {
-			log.Println("an error occurred while unmarshaling: ", err)
-		} else {
-			return fromCache, nil
-		}
-		return categories, err
-	}
+	if err != nil && !errors.Is(err, redis.Nil) {
+        log.Println("an error occurred while geting from redis: ", err)
+    } else if err == nil {
+        var fromCache []model.Category
+        err := json.Unmarshal([]byte(cached), &fromCache)
+        if err != nil {
+            log.Println("an error occurred while unmarshaling: ", err)
+        } else {
+            return fromCache, nil
+        }
+    }
 	
 	query := `
 		SELECT
@@ -52,6 +51,8 @@ func (r *CategoryRepository) List(ctx context.Context) ([]model.Category, error)
 		FROM categories
 		WHERE row_column = 0
 	`
+
+	categories := make([]model.Category, 0)
 	
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
