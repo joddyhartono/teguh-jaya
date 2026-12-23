@@ -6,7 +6,7 @@ const Navbar = () => {
   const { logout } = useAuth();
 
   return (
-    <nav className="flex justify-between items-center w-full p-4 border-b bg-primary text-secondary">
+    <nav className="flex justify-between items-center w-full p-4 bg-primary text-secondary">
       <Link to="/admin/dashboard">
         <img src="/logo.png" alt="logo" className="h-12 w-auto" />
       </Link>

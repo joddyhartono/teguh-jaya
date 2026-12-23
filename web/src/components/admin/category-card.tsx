@@ -12,14 +12,14 @@ type CategoryCardProps = {
 
 const CategoryCard = ({ category, onDelete }: CategoryCardProps) => {
   return (
-    <div className="flex flex-col gap-2 justify-between items-center border rounded-lg bg-card p-4 shadow-sm">
-      <h3 className="font-semibold">{category.name}</h3>
+    <div className="flex flex-col gap-4 justify-between items-center bg-card p-4">
       <img
         src={toImageSrc(category.image)}
         alt={category.name}
-        className="h-56 w-auto"
+        className="h-56 w-56 object-cover"
       />
-      <div className="flex flex-1 justify-between items-center ">
+      <h3 className="font-semibold">{category.name}</h3>
+      <div className="flex flex-1 gap-2 justify-between items-center">
         <Link
           to={`/admin/categories/${category.id}/edit`}
           className={buttonVariants()}
@@ -39,10 +39,10 @@ const CategoryCard = ({ category, onDelete }: CategoryCardProps) => {
 
 export const CategoryCardSkeleton = () => {
   return (
-    <div className="flex flex-col gap-2 justify-between items-center border rounded-lg bg-card p-4 shadow-sm">
+    <div className="flex flex-col gap-4 justify-between items-center bg-card p-4">
+      <Skeleton className="h-56 w-56" />
       <Skeleton className="h-6 w-24" />
-      <Skeleton className="h-56 w-40" />
-      <div className="flex flex-1 w-full justify-between items-center">
+      <div className="flex flex-1 gap-2 justify-between items-center">
         <Skeleton className="h-9 w-10" />
         <Skeleton className="h-9 w-10" />
       </div>
